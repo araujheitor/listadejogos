@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meu Catálogo DS</title>
+    
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background-color: #e9ecef;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        h1 { color: #2c3e50; }
+
+        /* Estilo do Formulário */
+        #form-cadastro {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 400px;
+            margin-bottom: 40px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+
+        button#btn-add {
+            width: 100%;
+            padding: 12px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        button#btn-add:hover { background-color: #0056b3; }
+
+        /* PARTE 2: CARDS (ITENS) */
+        #lista-itens {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+            width: 100%;
+            max-width: 1000px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+            text-align: center;
+            padding-bottom: 15px;
+        }
+
+        .card:hover { transform: translateY(-5px); }
+
+        .card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover; /* Mantém a proporção da imagem */
+        }
+
+        .card h3 { margin: 15px 10px 5px; color: #333; }
+        .card p { color: #666; padding: 0 10px; font-size: 14px; }
+
+        .btn-remover {
+            margin-top: 10px;
+            background-color: #ff4d4d;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>🎮 Catálogo de Jogos</h1>
+
+    <div id="form-cadastro">
+        <h3>Adicionar Novo Item</h3>
+        <input type="text" id="nome" placeholder="Nome do Jogo">
+        <input type="text" id="descricao" placeholder="Descrição curta">
+        <input type="text" id="url" placeholder="URL da imagem (link)">
+        <button id="btn-add" onclick="adicionarItem()">Adicionar</button>
+    </div>
+
+    <hr style="width: 100%; opacity: 0.2;">
+
+    <div id="lista-itens">
+        </div>
+
+    <script>
+        // Simulando o "Banco de Dados" no LocalStorage do navegador
+        // Assim as informações não somem ao atualizar a página!
+        let itens = JSON.parse(localStorage.getItem('bancoItens')) || [];
+
+        // Ao abrir o site, ele carrega o que estiver salvo
+        window.onload = mostrarItens;
+
+        function adicionarItem() {
+            const nomeInput = document.getElementById('nome');
+            const descInput = document.getElementById('descricao');
+            const urlInput = document.getElementById('url');
+
+            if (nomeInput.value && descInput.value && urlInput.value) {
+                const novoItem = {
+                    id: Date.now(),
+                    nome: nomeInput.value,
+                    descricao: descInput.value,
+                    imagem: urlInput.value
+                };
+
+                // Adiciona ao "array" e salva no navegador
+                itens.push(novoItem);
+                localStorage.setItem('bancoItens', JSON.stringify(itens));
+
+                // Limpa os campos para o próximo cadastro
+                nomeInput.value = '';
+                descInput.value = '';
+                urlInput.value = '';
+
+                mostrarItens();
+            } else {
+                alert("Por favor, preencha todos os campos!");
+            }
+        }
+
+        function mostrarItens() {
+            const container = document.getElementById('lista-itens');
+            container.innerHTML = ''; // Limpa antes de renderizar
+
+            itens.forEach(item => {
+                container.innerHTML += `
+                    <div class="card">
+                        <img src="${item.imagem}" alt="${item.nome}" onerror="this.src='https://via.placeholder.com/200'">
+                        <h3>${item.nome}</h3>
+                        <p>${item.descricao}</p>
+                        <button class="btn-remover" onclick="removerItem(${item.id})">Remover</button>
+                    </div>
+                `;
+            });
+        }
+
+        function removerItem(id) {
+            // Filtra o array removendo o item que tem o ID clicado
+            itens = itens.filter(item => item.id !== id);
+            localStorage.setItem('bancoItens', JSON.stringify(itens));
+            mostrarItens();
+        }
+    </script>
+</body>
+</html>
